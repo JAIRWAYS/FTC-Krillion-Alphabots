@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>FTC Krillion · the daily dive</title>
+<style>
+:root{--bg:#050914;--panel:#0a1428;--line:#1b2c4d;--ink:#e8f3ff;--mut:#8aa3c4;--cy:#4cc9f0;--kr:#ff7a59;--bad:#ff8787;--ok:#63e6be;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#10305a,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 "Avenir Next","Trebuchet MS",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:14px 16px 56px}
+nav{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+nav b{font-weight:800;letter-spacing:.14em;margin-right:auto}
+nav button{background:none;border:1px solid transparent;border-radius:20px;padding:6px 14px;color:var(--mut);cursor:pointer;font-weight:600}
+nav button.on{border-color:var(--line);color:var(--ink);background:var(--panel)}
+h1{font:800 clamp(2.6rem,11vw,4.4rem)/.95 "Trebuchet MS","Avenir Next",sans-serif;letter-spacing:.02em;margin:0 0 6px;background:linear-gradient(var(--ink),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--cy);font-weight:700;margin:0}
+.sub{color:var(--mut);margin:2px 0 0}
+.grid{display:grid;grid-template-columns:128px 1fr;gap:16px;margin-top:18px}
+.gwrap{padding:12px 0 34px}
+.gauge{position:relative;height:440px}
+.rail{position:absolute;left:13px;top:0;bottom:0;width:3px;border-radius:2px;background:linear-gradient(#2a6f97,#12305a 45%,#05080f)}
+.zn{position:absolute;left:0;right:0;transform:translateY(-50%);padding-left:34px;line-height:1.15;font-size:.72rem;color:var(--mut)}
+.zn i{position:absolute;left:8px;top:50%;width:13px;height:2px;background:var(--mut)}
+.zn b{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.krill{position:absolute;left:0;width:30px;height:30px;transform:translateY(-50%);transition:top 1s cubic-bezier(.3,.7,.2,1);z-index:2}
+.krill div{width:30px;height:30px;border-radius:50%;background:#0b2a4a;border:2px solid var(--kr);box-shadow:0 0 14px #ff7a5988;display:grid;place-items:center;font-size:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.card h3{margin:0 0 8px;font-size:1rem}
+.card ul{margin:0;padding-left:18px;color:var(--mut)}
+.btn{display:inline-block;border:0;border-radius:12px;padding:13px 22px;margin:4px 8px 4px 0;background:var(--cy);color:#04101c;font-weight:800;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,nav button:focus-visible{outline:3px solid var(--kr);outline-offset:2px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.75rem;color:var(--mut)}
+.hud b{display:block;font-size:1.15rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.q{font:700 1.5rem/1.25 "Trebuchet MS","Avenir Next",sans-serif;margin:6px 0 12px}
+.timer{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.timer i{display:block;height:100%;background:var(--cy);transform-origin:left}
+.secs{text-align:right;font-size:.8rem;color:var(--mut);font-variant-numeric:tabular-nums;margin-bottom:8px}
+input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#07101f;font-size:1.1rem;margin-bottom:8px}
+.res{min-height:110px;margin-top:8px}
+.pts{font:800 2.3rem "Trebuchet MS",sans-serif;color:var(--kr)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.row span{color:var(--mut)}
+.big{font:800 3.4rem/1 "Trebuchet MS",sans-serif;color:var(--kr);margin:0}
+.line{color:var(--cy);font-style:italic;min-height:1.5em}
+.fine{font-size:.8rem;color:var(--mut)}
+.cdn{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+.dv{position:fixed;inset:0;z-index:50;overflow:hidden;display:grid;place-items:center;transition:background-color 1.4s ease,opacity .35s;color:#fff;text-align:center}
+.dv u{position:absolute;bottom:-24px;border-radius:50%;border:1px solid #cdeeff99;background:#ffffff14;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh)}}
+.dk{position:absolute;left:50%;top:32%;font-size:64px;transform:translateX(-50%);filter:drop-shadow(0 0 18px #ff7a59aa)}
+.dk.sink{animation:sink 1.8s ease-in forwards}
+@keyframes sink{to{transform:translate(-50%,130px) scale(.8)}}
+.dc{position:relative;margin-top:110px}
+.dn{font:800 clamp(3rem,16vw,5.5rem)/1 "Trebuchet MS",sans-serif;font-variant-numeric:tabular-nums}
+.dl{font-weight:700;color:var(--cy);margin-top:8px;font-size:1.2rem}
+.wrap{position:relative;z-index:1}
+#amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#amb u{position:absolute;bottom:-20px;border-radius:50%;border:1px solid #cdeeff44;animation:rise linear infinite}
+h1{background-size:100% 220%;animation:shim 6s ease-in-out infinite alternate}
+@keyframes shim{to{background-position:0 100%}}
+.krill div{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px);box-shadow:0 0 22px #ff7a59cc}}
+.zn.pass b{color:var(--kr)}.zn.pass i{background:var(--kr)}
+.secs{transform-origin:right}
+.secs.hot{color:var(--bad);font-weight:800;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.25)}}
+.res>*{animation:up .4s ease-out both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.pts{display:inline-block;animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+.big{animation:pop .6s ease-out both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.t0{color:var(--mut)}.t1{color:var(--cy)}.t2{color:#b197fc}.t3{color:#ff9f43}.t4{color:#ffd43b;text-shadow:0 0 14px #ffd43b99}
+.dv u,.dv s,.dv em,.dv .cr,.dv i,.dv .ray,.dv .vg,.dv .flash{position:absolute}
+.dv s{bottom:-200px;width:2px;background:linear-gradient(#fff0,#cdeeffaa);animation:rise linear infinite}
+.dv .ray{inset:0;background:repeating-linear-gradient(105deg,transparent 0 46px,#bfe9ff1c 46px 84px);animation:sway 4s ease-in-out infinite alternate;-webkit-mask-image:linear-gradient(#000,transparent 80%);mask-image:linear-gradient(#000,transparent 80%)}
+@keyframes sway{to{transform:translateX(40px)}}
+.dv .vg{inset:0;background:radial-gradient(ellipse at center,transparent 35%,#000 130%)}
+.dv .cr{left:-12%;font-size:42px;opacity:.85;animation:swim linear forwards}
+@keyframes swim{from{left:-12%}to{left:112%}}
+@keyframes swimr{from{left:112%}to{left:-12%}}
+.dv .ring{left:50%;top:calc(32% + 36px);width:90px;height:90px;margin:-45px;border:3px solid var(--cy);border-radius:50%;opacity:0;animation:ring 1.1s ease-out infinite}
+@keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(5);opacity:0}}
+.dv em{left:50%;top:calc(32% + 36px);font-style:normal;color:#ffd43b;font-size:20px;opacity:0;animation:burst 1s ease-out infinite}
+@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.3);opacity:0}}
+.dv .flash{inset:0;background:#fff;pointer-events:none;animation:flash .5s ease-out forwards}
+@keyframes flash{from{opacity:.55}to{opacity:0}}
+.dv.shk{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+.dk.sink::after{content:"";position:absolute;left:50%;bottom:100%;width:6px;height:110px;margin-left:-3px;background:linear-gradient(#ff7a5900,#ff7a59aa);border-radius:3px}
+.dk{z-index:2}.dc{z-index:2}
+.dl{animation:pop .5s ease-out both}
+.zb{display:inline-block;margin-top:14px;font-weight:800;letter-spacing:.2em;font-size:.85rem;color:#fff;background:#0008;border:1px solid var(--cy);border-radius:20px;padding:6px 14px;animation:pop .6s ease-out both .35s}
+@media (max-width:420px){.grid{grid-template-columns:104px 1fr}}
+@media (prefers-reduced-motion:reduce){.krill{transition:none}.krill div,h1,.secs.hot,.pts,.big,.res>*{animation:none}.dk.sink,.dv u{animation:none}}
+</style></head>
+<body><div class="wrap">
+<nav><b>FTC KRILLION</b><button id="nd">Daily Dive</button><button id="nu">Unlimited</button></nav>
+<div id="app"></div></div>
+<script>
+const RAW=[
+["Name a game piece from any FTC season","pixel=30|cone=20|ring=30|ball=15|cube=20|duck=35|freight=30|block=15|stone=30|skystone=45|sample=25|specimen=45|artifact=40|mineral=25|gold mineral=55|silver mineral=55|relic=50|glyph=65|jewel=75|beacon=60|particle=55|cap ball=90|shipping element=85|team marker=80|drone=80|purple artifact=70|green artifact=70"],
+["Name an electronic part or sensor on an FTC robot","motor=10|servo=10|battery=10|camera/webcam=25|control hub=20|expansion hub=30|driver hub=25|gamepad=15|encoder=30|imu/gyro=40|color sensor=40|distance sensor=40|touch sensor=40|limelight=55|odometry pod=60|pinpoint=70|power switch=40|limit switch=60|voltage regulator=75|led=50|potentiometer=80|ultrasonic sensor=55|linear actuator=65|wire/cable=15|hub=15|ethernet cable=70|usb cable=40|fuse=70|breakout board=90|current sensor=85"],
+["Name a tool you would find in an FTC pit","allen wrench/hex key=10|screwdriver=10|drill=20|wrench=15|pliers=20|zip tie=15|tape=15|duct tape=15|hammer=35|hacksaw=40|soldering iron=60|wire stripper=50|calipers=60|multimeter=60|crimper=65|deburring tool=85|file=50|heat gun=75|hot glue gun=40|bandsaw=70|laptop=15|spare battery=25|label maker=90|3d printer=35|thread locker/loctite=70|lubricant=55|tape measure=25|box cutter=40|scissors=25|sandpaper=55|vise=65|c clamp=60|dremel=70|safety glasses=45|pop rivet gun=90|torque wrench=85"],
+["Name a programming language, tool or library used in FTC","java=10|blocks=20|onbotjava=25|kotlin=45|python=40|c++=45|android studio=20|github=25|git=30|road runner=60|ftclib=65|pedro pathing=85|dashboard=70|opencv=55|easyopencv=75|tensorflow=55|apriltag=50|vuforia=55|matlab=90|javascript=80|scratch=85|labview=95|gradle=80|panels=85|limelight=60|ftc dashboard=70|visual studio code/vscode=70|intellij=60|adb=65|json=80"],
+["Name a type of drivetrain","mecanum=10|tank=15|holonomic=30|swerve=20|omni=30|x drive=50|h drive=60|differential=55|six wheel=55|west coast=60|kiwi drive=90|four wheel drive/4wd=15|coaxial swerve=70|crab drive=75|treads/tracks=55|belt drive=70|rack and pinion=95|direct drive=75"],
+["Name an FTC game name from any season","centerstage=15|power play=15|freight frenzy=15|ultimate goal=15|skystone=20|rover ruckus=25|relic recovery=30|velocity vortex=45|res q=60|cascade effect=70|block party=80|into the deep=10|decode=10|ring it up=85|bowled over=90|get over it=95|hot shot=95|face off=95"],
+["Name a material or mechanical part used to build a robot","aluminum=10|steel=25|polycarbonate=40|pla=30|petg=55|nylon=55|carbon fiber=55|acrylic=35|plywood=30|delrin=70|extrusion=35|c channel=40|u channel=40|standoff=30|bearing=30|gear=15|sprocket=30|chain=20|belt=20|axle=25|wheel=10|spacer=40|lead screw=65|bushing=55|tpu=75|rubber band=40|surgical tubing=55|bungee=60|paracord=60|fishing line=55|shaft collar=65|screw=10|bolt=10|nut=15|hub=30|zip tie=45|velcro=60|tpe=95|teflon=95|brass=80|titanium=85"],
+["Name something you would see at an FTC competition","robot=5|judges=15|queue=20|inspection=20|scoreboard=15|pit=10|trophy=20|field=10|referee=15|alliance=25|drive team=25|volunteers=30|announcer/emcee=25|banner=30|sizing box=50|pit crew=20|team shirts=15|pins/pin trading=60|mascot=35|snack bar=30|match schedule=25|fta=70|scoring table=40|practice field=30|judges room=35|alliance selection=30|awards ceremony=20|battery cart=70|safety glasses=50|bleachers=40|livestream=70|robot cart=65|spare parts table=85|team number=45|field reset crew=90"],
+["Name a famous robot from movies, TV or real life","r2 d2=10|wall e=10|c 3po=20|optimus prime=20|bender=25|baymax=25|terminator=25|data=40|marvin=55|johnny 5=55|robby=70|gort=90|tars=55|glados=60|hal 9000=40|rosie=60|k 2so=55|bb 8=25|astro boy=45|iron giant=40|chappie=70|bumblebee=40|megatron=50|ultron=50|vision=60|roomba=40|sonny=70|atlas=45|spot=35|asimo=55|sophia=70|curiosity=60|perseverance=55|opportunity=70|sojourner=85|ingenuity=70|dalek=65|robocop=45|ava=80|kitt=85|voltron=70|mega man=60|the iron giant=40"],
+["Name a role on an FTC team","driver=10|coach=10|programmer=15|builder=15|captain=30|mentor=20|designer=30|scouter=45|strategist=40|human player=45|operator=25|safety captain=70|outreach lead=70|treasurer=85|cad designer=50|marketing lead=60|social media manager=60|team lead=25|photographer=80|pit crew=25|drive coach=60|notebook lead=65|engineer=20|technician=40|fundraiser=80|webmaster=85"],
+["Name an FTC award","inspire=20|think=40|connect=55|innovate=40|control=45|motivate=55|design=55|compass=90|promote=70|winning alliance=60|finalist alliance=80|judges choice=85|deans list=75|inspire award=20|think award=40"],
+["Name a company FTC teams buy parts from","gobilda=10|rev robotics/rev=10|andymark=15|tetrix=20|amazon=20|mcmaster carr=40|digikey=65|mouser=80|home depot=30|lowes=50|servocity=25|pitsco=40|misumi=70|studica=55|banebots=65|vex=40|adafruit=80|sparkfun=80|pololu=85|harbor freight=55|ebay=60|aliexpress=70|grainger=75|onshape=95"],
+["Name a CAD or 3D printing program","onshape=15|fusion 360/fusion=15|solidworks=20|inventor=40|creo=80|tinkercad=35|autocad=55|freecad=70|blender=65|sketchup=50|catia=90|nx=95|solid edge=95|openscad=90|cura=65|prusaslicer=80|bambu studio=70|shapr3d=85|simplify3d=90|orcaslicer=90"],
+["Name something that can go wrong on a robot mid match","battery=10|disconnect=20|brownout=65|wire/loose wire=15|loose screw=30|string=30|chain=35|stripped servo=55|controller disconnect=25|motor=15|sensor=40|belt slipping=45|program crash=30|hub reset=60|wheel=20|arm=20|bent axle=65|burnt motor=70|short circuit=75|blown fuse=80|static shock=85|dead battery=15|loose bolt=30|overheating=60|wifi interference=70|tipping over=25|stuck game piece=30"],
+["Name something teams put in an engineering notebook","cad screenshot=25|meeting notes=10|sketch=10|photo=15|timeline=30|design matrix=55|brainstorm=15|test results=30|code snippet=40|budget=50|outreach log=65|strategy=20|gantt chart=80|prototype=20|diagram=20|flowchart=60|graph=45|decision matrix=55|risk assessment=85|qr code=95|sponsorship=85|team goals=30|reflection=60|failure analysis=80|bill of materials=75"]
+];
+
+const norm=s=>s.toLowerCase().replace(/&/g," and ").replace(/\+/g,"p").replace(/[^a-z0-9]/g,"");
+const sing=s=>s.length>3&&s.endsWith("s")&&!s.endsWith("ss")?s.slice(0,-1):s;
+const BANK=RAW.map(([q,a])=>{const m=new Map(),top=[];a.split("|").forEach(x=>{const [k,p]=x.split("="),al=k.split("/");al.forEach(n=>m.set(sing(norm(n)),+p));top.push([al[0],+p])});top.sort((x,y)=>y[1]-x[1]);return{q,m,top:top.slice(0,3).map(t=>t[0]).join(", ")}});
+function score(p,ans){const n=sing(norm(ans));if(!n)return null;if(p.m.has(n))return p.m.get(n);let b=null;for(const[k,v]of p.m){if(k.length>=5&&n.length>=5&&(n.includes(k)||k.includes(n)))b=b===null?v:Math.min(b,v)}return b}
+const tier=s=>s>=90?"One in a krillion":s>=70?"Abyssal":s>=45?"Deep":s>=25?"Shallow":"Surface";
+const rank=d=>d>=5500?"One in a krillion":d>=3500?"Abyssal explorer":d>=2000?"Deep diver":d>=800?"Mid-water drifter":"Surface skimmer";
+const ZONES=[[0,"SURFACE"],[1000,"TWILIGHT ZONE"],[3000,"MIDNIGHT WATERS"],[5500,"THE ABYSS"],[7000,"TRENCH"]];
+const LINES=[[0,"the water is bright and the answers are obvious"],[450,"the light is starting to lose your trail"],[1000,"you are past where most teams look"],[1650,"the crowd’s answers fade out behind you"],[2400,"your pit log just went quiet"],[3000,"only the specialists are down here"],[3800,"something here knows the game manual by heart"],[4700,"pressure rating: veteran pit crew only"],[5500,"even the inspectors check the rulebook here"],[6300,"nobody has typed an answer this deep today"],[7000,"a perfect dive. one in a krillion."]];
+const lineAt=d=>LINES.filter(l=>l[0]<=d).pop()[1];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(seed){const r=rng(seed),a=[...BANK];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,7)}
+const st={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id),app=$("app"),T=25000;
+const d0=new Date(),dayKey=d0.getFullYear()*10000+(d0.getMonth()+1)*100+d0.getDate(),dateStr=d0.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+let G,raf,cd;
+function left(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((m-n)/1e3);return Math.floor(s/3600)+"h "+String(Math.floor(s%3600/60)).padStart(2,"0")+"m "+String(s%60).padStart(2,"0")+"s"}
+function startCd(){clearInterval(cd);cd=setInterval(()=>{const e=$("cd");if(e)e.textContent=left()},1000)}
+const gauge=()=>`<div class="gwrap"><div class="gauge" id="g"><div class="rail"></div>${ZONES.map(([d,n])=>`<div class="zn" data-d="${d}" style="top:${d/70}%"><i></i><b>${d.toLocaleString()} m</b>${n}</div>`).join("")}<div class="krill" id="k"><div>🦐</div></div></div></div>`;
+function setKrill(d){const k=$("k");if(k)k.style.top=Math.min(100,d/70)+"%";document.querySelectorAll(".zn").forEach(z=>z.classList.toggle("pass",d>=+z.dataset.d))}
+function tabs(on){$("nd").className=on==="d"?"on":"";$("nu").className=on==="u"?"on":""}
+$("nd").onclick=home;$("nu").onclick=()=>begin("u");
+function home(){cancelAnimationFrame(raf);tabs("d");startCd();const done=st.get("ftck2:"+dayKey);
+ app.innerHTML=`<h1>FTC KRILLION</h1><p class="tag">The Daily Dive · ${dateStr}</p><p class="sub">7 questions · 25 seconds · specialised answers dive deeper</p>
+ <div class="grid">${gauge()}<div><div class="card"><h3>How does the signal work?</h3><ul><li>Seven FTC questions, the same for every diver today.</li><li>You get 25 seconds to give one valid answer.</li><li>Every valid answer comes from one checked list.</li><li>Well-known answers stay near the surface.</li><li>Specialised answers pull the krill down.</li><li>The rarer the answer, the bigger the dive: one niche find can outweigh several common ones.</li></ul></div>
+ ${done?`<div class="card"><h3>Today’s dive is done: ${done.depth.toLocaleString()} m</h3><p class="sub">Next dive in <span class="cdn" id="cd">${left()}</span></p><button class="btn" id="v">View result</button><button class="btn alt" id="u">Unlimited dive</button></div>`:`<button class="btn" id="s">Start transmission</button><button class="btn alt" id="u">Unlimited</button><p class="sub">Next dive in <span class="cdn" id="cd">${left()}</span></p>`}
+ <p class="fine">Fan-made and unofficial: not affiliated with FIRST, FTC or Krillion. Answers are checked against a curated list, so a correct answer that is not on it scores 0.</p></div></div>`;
+ $("u").onclick=()=>begin("u");if(done)$("v").onclick=()=>end(done,true);else $("s").onclick=()=>begin("d")}
+function begin(mode){tabs(mode);G={mode,qs:pick(mode==="d"?dayKey:Math.floor(Math.random()*1e9)),i:0,res:[],depth:0,echoes:0};ask()}
+function ask(){const p=G.qs[G.i];
+ app.innerHTML=`<div class="hud"><div>Depth<b id="dp">${G.depth} m</b></div><div>Signal<b>${G.i+1}/7</b></div><div>Echoes<b id="ec">${G.echoes}</b></div></div>
+ <div class="grid">${gauge()}<div><div class="q">${p.q}</div><div class="timer"><i id="tb"></i></div><div class="secs" id="sc">25s</div>
+ <input type="text" id="a" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Your answer" placeholder="Type one answer">
+ <button class="btn" id="s">Send</button><div class="res" id="rs" aria-live="polite"></div><p class="line" id="ln">${lineAt(G.depth)}</p></div></div>`;
+ setKrill(G.depth);G.t0=Date.now();G.done=false;const inp=$("a");inp.focus();
+ const go=()=>finish(inp.value);$("s").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+ const tick=()=>{if(G.done)return;const f=Math.max(0,1-(Date.now()-G.t0)/T);$("tb").style.transform=`scaleX(${f})`;$("tb").style.background=f<.25?"var(--bad)":"var(--cy)";$("sc").textContent=Math.ceil(f*25)+"s";$("sc").classList.toggle("hot",f<.2);if(f<=0)finish(inp.value,true);else raf=requestAnimationFrame(tick)};tick()}
+function finish(txt,timeout){if(G.done)return;G.done=true;cancelAnimationFrame(raf);const p=G.qs[G.i],s=score(p,txt),pts=s||0,empty=!txt.trim();
+ const prev=G.depth;G.res.push({a:empty?"(no answer)":txt.trim(),pts});G.depth+=M(pts);if(pts)G.echoes++;$("a").disabled=true;$("s").remove();dive(prev,G.depth,pts,empty&&timeout,()=>{
+ const msg=pts?`<b class="t${tierIx(pts)}">${tier(pts)}</b>`:`<b style="color:var(--bad)">${timeout&&empty?"Signal lost: time’s up":"Not on the checked list"}</b>`;
+ $("rs").innerHTML=`<span class="pts">+${M(pts)} m</span> ${msg}<p class="fine">Deepest finds: ${p.top}</p><button class="btn" id="n">${G.i<6?"Next signal":"Surface"}</button>`;
+ $("dp").textContent=G.depth+" m";$("ec").textContent=G.echoes;$("ln").textContent=lineAt(G.depth);setKrill(G.depth);
+ const n=$("n");n.focus();n.onclick=()=>{G.i++;G.i<7?ask():over()}})}
+const M=p=>Math.round(1000*Math.pow(p/100,1.5));
+const tierIx=s=>s>=90?4:s>=70?3:s>=45?2:s>=25?1:0;
+const zoneIx=d=>d>=5500?3:d>=3000?2:d>=1000?1:0;
+const CRE=[["🐟","🐠"],["🐠","🪼"],["🦑","🪼","🐡"],["🐙","🦑","🐋"]];
+const dcol=d=>`hsl(207 75% ${Math.max(2,34-32*d/7000)}%)`;
+function dive(a,b,pts,lost,done){
+ const rm=matchMedia("(prefers-reduced-motion:reduce)").matches,pw=Math.pow(pts/100,1.5),dur=rm?300:pts?1400+pw*3400:900,R=Math.random;
+ const o=document.createElement("div");o.className="dv";o.style.backgroundColor=dcol(a);o.style.transitionDuration=dur+"ms,350ms";
+ let fx="";
+ if(!rm){
+  for(let i=0;i<28;i++){const sp=pts?Math.max(.35,1.6-pw*1.3)+R()*.8:3+R()*2,z=4+R()*10;fx+=`<u style="left:${R()*100}%;width:${z}px;height:${z}px;animation-duration:${sp}s;animation-delay:-${R()*sp}s"></u>`}
+  for(let i=0,n=Math.round(pw*26);i<n;i++)fx+=`<s style="left:${R()*100}%;height:${60+R()*120}px;animation-duration:${.25+R()*.35}s;animation-delay:-${R()}s"></s>`;
+  if(pts>=90)for(let i=0;i<22;i++){const g=R()*6.283,r=90+R()*170;fx+=`<em style="--x:${Math.cos(g)*r}px;--y:${Math.sin(g)*r}px;animation-delay:${R()*.4}s">✦</em>`}
+  const cr=CRE[zoneIx(b)];fx+=`<span class="cr" style="top:${15+R()*55}%;animation-duration:${dur+1400}ms;${R()<.5?"":"animation-name:swimr;transform:scaleX(-1);"}">${cr[Math.floor(R()*cr.length)]}</span>`;
+  fx+=`<div class="ray" style="opacity:${Math.max(0,1-b/3500)}"></div>`;
+  if(pts>=45)fx+=`<i class="ring"></i><i class="ring" style="animation-delay:.3s"></i>`;
+  if(pts>=70){fx+=`<div class="flash"></div>`;o.classList.add("shk")}
+ }
+ const z0=zoneIx(a),z1=zoneIx(b),ban=z1>z0?`<div class="zb">ENTERING ${ZONES[z1][1]}</div>`:"";
+ const lab=pts?"+"+M(pts)+" m · "+tier(pts):lost?"signal lost":"no dive";
+ o.innerHTML=`${fx}<div class="vg" style="opacity:${.25+b/7000*.7}"></div><div class="dk${pts?" sink":""}" style="animation-duration:${dur}ms">🦐</div><div class="dc"><div class="dn t${tierIx(pts)}"><span id="dm">${a.toLocaleString()}</span> m</div><div class="dl t${tierIx(pts)}">${lab}</div>${ban}</div>`;
+ document.body.appendChild(o);
+ requestAnimationFrame(()=>{o.style.backgroundColor=dcol(b)});
+ if(pts>=70)try{navigator.vibrate&&navigator.vibrate(pts>=90?[60,40,120]:60)}catch(e){}
+ const t0=Date.now(),dm=o.querySelector("#dm");
+ (function f(){const k=Math.min(1,(Date.now()-t0)/dur),e=1-Math.pow(1-k,3);dm.textContent=Math.round(a+(b-a)*e).toLocaleString();if(k<1)requestAnimationFrame(f);else{o.style.opacity=0;setTimeout(()=>{o.remove();done()},350)}})()
+}
+function over(){const out={depth:G.depth,res:G.res,mode:G.mode,date:dateStr};if(G.mode==="d")st.set("ftck2:"+dayKey,out);end(out)}
+function end(o,fromHome){tabs(o.mode);startCd();const d=o.depth,rows=o.res.map(r=>`<div class="row"><span>${r.a}</span><b>${M(r.pts)} m</b></div>`).join("");
+ const share=`FTC Krillion · ${o.mode==="d"?"Daily "+o.date:"Unlimited"}\n${d.toLocaleString()} m 🦐\n`+o.res.map(r=>r.pts>=90?"🟧":r.pts>=45?"🟪":r.pts?"🟦":"⬛").join("");
+ app.innerHTML=`<p class="tag">${rank(d)}</p><p class="big" id="bg">0 m</p><p class="line">${lineAt(d)}</p>
+ <div class="grid">${gauge()}<div><div class="card">${rows}<p class="fine">A perfect dive is 7,000 m.</p></div>
+ <button class="btn" id="c">Copy result</button><button class="btn alt" id="u">Unlimited dive</button><button class="btn alt" id="h">Home</button>
+ <p class="sub">Next Daily Dive in <span class="cdn" id="cd">${left()}</span></p><p class="fine" id="cm"></p></div></div>`;
+ setKrill(0);setTimeout(()=>setKrill(d),60);{const t0=Date.now(),e=$("bg");(function f(){const k=Math.min(1,(Date.now()-t0)/1600);e.textContent=Math.round(d*(1-Math.pow(1-k,3))).toLocaleString()+" m";if(k<1)requestAnimationFrame(f)})()}
+ $("c").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("cm").textContent="Copied."}catch(e){$("cm").textContent=share}};
+ $("u").onclick=()=>begin("u");$("h").onclick=home}
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const a=document.createElement("div");a.id="amb";for(let i=0;i<16;i++){const z=4+Math.random()*12,sp=9+Math.random()*12;a.innerHTML+=`<u style="left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${sp}s;animation-delay:-${Math.random()*sp}s"></u>`}document.body.prepend(a)}
+home();
+</script></body></html>
